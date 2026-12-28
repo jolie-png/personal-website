@@ -79,21 +79,28 @@ const ready=()=>{if(navigator.userActivation&&!navigator.userActivation.hasBeenA
 let clack=null;sound.key=()=>{try{if(!sound.on||!ready())return;const t=au.currentTime,e=au.createGain(),f=au.createBiquadFilter(),s=au.createBufferSource();if(!clack){clack=au.createBuffer(1,au.sampleRate*.05|0,au.sampleRate);clack.getChannelData(0).forEach((_,i,a)=>a[i]=(R()*2-1)*Math.exp(-i/au.sampleRate*150))}
  s.buffer=clack;s.playbackRate.value=.7;f.type='lowpass';f.frequency.value=900;f.Q.value=.5;e.gain.value=.11;s.connect(f).connect(e).connect(sound.out(au));s.start(t);
 }catch{}};
-// kelela's synth, made here from plain waves: notes stack up and echo, and the faster you go the more they break apart. no samples, not her songs
-let kit=null;const synth={
- start(){au??=new AudioContext;au.resume();if(kit)return kit;const G=v=>{const g=au.createGain();g.gain.value=v;return g},F=(t,f,q,d=0)=>{const b=au.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.gain.value=d;return b};
-  const bus=G(1),low=F('lowpass',900,5),vow1=F('peaking',620,3,9),vow2=F('peaking',1250,4,7),clean=G(1),dirty=G(0),crush=au.createWaveShaper(),tame=F('lowpass',4200,.5),out=G(0),comp=au.createDynamicsCompressor(),c=new Float32Array(2048);
-  for(let i=0;i<2048;i++){const x=i/1024-1;c[i]=Math.round(Math.tanh(x*7)*5)/5}crush.curve=c;
-  bus.connect(low).connect(vow1).connect(vow2);vow2.connect(clean).connect(out);vow2.connect(dirty).connect(crush).connect(tame).connect(out);
-  // two echoes that feed themselves, one on each side
-  for(const [t,p,f] of [[.23,-.7,.5],[.345,.7,.46]]){const d=au.createDelay(1),fb=G(f),lp=F('lowpass',2200,.4),pan=au.createStereoPanner(),wet=G(.5);d.delayTime.value=t;pan.pan.value=p;out.connect(d).connect(lp).connect(fb).connect(d);lp.connect(wet).connect(pan).connect(comp)}
-  out.connect(comp).connect(sound.out(au));out.gain.value=.2;return kit={bus,low,vow1,vow2,clean,dirty,out,last:0,n:-1}},
- play(x,y,snag,vol=.24){try{const q=this.start(),t=au.currentTime,scale=[0,3,5,7,10],n=Math.max(0,Math.min(12,Math.round((1-y)*12)));q.out.gain.cancelScheduledValues(t);q.out.gain.setTargetAtTime(vol,t,.02);
-  q.low.frequency.setTargetAtTime(420+x*2600+snag*1500,t,.05);q.vow1.frequency.setTargetAtTime(380+x*480,t,.06);q.vow2.frequency.setTargetAtTime(900+x*1300,t,.06);q.dirty.gain.setTargetAtTime(snag*.2,t,.02);q.clean.gain.setTargetAtTime(1-snag*.72,t,.02);
-  if(t-q.last<(n===q.n?.21:.085))return;q.last=t;q.n=n;const f=146.83*2**((scale[n%5]+12*(n/5|0))/12),e=au.createGain(),len=.5+(1-snag)*.5;
-  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.3,t+.012+(1-snag)*.03);e.gain.exponentialRampToValueAtTime(.001,t+len);e.connect(q.bus);
-  for(const [k,d,ty,v] of [[1,-9,'sawtooth',.34],[1,8,'sawtooth',.34],[.5,0,'triangle',.7],[1.5,4,'sine',.22]]){const o=au.createOscillator(),g=au.createGain();o.type=ty;o.frequency.value=f*k;o.detune.value=d+(R()-.5)*snag*180;if(snag>.35)o.frequency.exponentialRampToValueAtTime(f*k*(R()<.5?.5:1.5),t+len*.6);g.gain.value=v;o.connect(g).connect(e);o.start(t);o.stop(t+len+.05)}}catch{}},
- hush(){if(kit)kit.out.gain.setTargetAtTime(0,au.currentTime,.12)}};
+// kelela: a stack of voices made from plain waves. three hold a chord, the top one follows your hand. go fast and distorted guitar crashes in. no samples, not her songs or her voice
+let choir=null;const synth={
+ start(){au??=new AudioContext;au.resume();if(choir)return choir;const c=au,G=(v,d)=>{const g=c.createGain();g.gain.value=v;if(d)g.connect(d);return g},F=(t,f,q=.7,g=0,d)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.gain.value=g;if(d)b.connect(d);return b};
+  const root=164.81,out=G(0),comp=c.createDynamicsCompressor();out.connect(comp);
+  // a tall, cold room
+  const n=c.sampleRate*3.4|0,ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);let l=0;for(let i=0;i<n;i++){l+=(R()*2-1-l)*(.7-.45*i/n);d[i]=l*(1-i/n)**2.2*Math.min(1,i/900)}}const rv=c.createConvolver();rv.buffer=ir;rv.connect(G(.55,out));const wet=G(1,rv);
+  // the vowel: opens from "oo" to "ah" as you go right
+  const vb=G(0),sing=G(0,vb),vowel=[[320,800,8,1],[850,1250,9,.55],[2300,2800,9,.2]].map(([a,b,q,g])=>{const f=F('bandpass',a,q);vb.connect(f);f.connect(G(g*2.6,out));f.connect(G(g*1.6,wet));return [f,a,b]});
+  const voices=[0,1,2,3].map(i=>[-7,6].map(d=>{const o=c.createOscillator(),l=c.createOscillator(),lg=G(1.6+i,o.frequency);o.type='sawtooth';o.detune.value=d;l.frequency.value=4.6+i*.31;l.connect(lg);o.connect(G(.17,vb));if(i===3)o.connect(sing);o.frequency.value=root;o.start();l.start();return o}));
+  const br=c.createBufferSource();br.buffer=noise(c,1);br.loop=true;br.connect(F('bandpass',3400,.8,0,G(.12,vb)));br.start();
+  // guitar: five thick strings into far too much gain, smeared across the room
+  const sh=c.createWaveShaper(),k=new Float32Array(2048);for(let i=0;i<2048;i++)k[i]=Math.tanh((i/1024-1)*9);sh.curve=k;sh.oversample='2x';const gt=G(0),gl=F('lowpass',2900,.6,0,gt),gb=F('peaking',700,.8,5,gl);sh.connect(F('highpass',140,.7,0,gb));gt.connect(G(.5,out));gt.connect(G(.9,wet));
+  for(const [d,p] of [[.011,-.9],[.017,.9]]){const l=c.createDelay(.1),o=c.createOscillator(),pn=c.createStereoPanner();l.delayTime.value=d;o.frequency.value=.7+p*.2;o.connect(G(.004,l.delayTime));o.start();pn.pan.value=p;gt.connect(l);l.connect(pn);pn.connect(G(.6,out))}
+  const strings=[0,7,12,19,12.08].map(s=>{const o=c.createOscillator();o.type='sawtooth';o.connect(G(.16,sh));o.frequency.value=root/2*2**(s/12);o.start();return [o,s]});
+  return choir={root,out,comp,vb,sing,vowel,voices,gt,gl,strings,last:0,n:-1,k:0,ch:0,live:false}},
+ play(x,y,snag,vol=.42){try{const q=this.start(),t=au.currentTime,to=(p,v,k,at=t)=>p.setTargetAtTime(v,at,k),scale=[0,3,5,7,10],CH=[[0,7,15],[-4,8,12],[-2,5,14],[-5,7,10]];clearTimeout(q.nap);if(!q.live){q.comp.connect(sound.out(au));q.live=true}
+  // she holds the note a moment after you stop, then lets go
+  q.out.gain.cancelScheduledValues(t);to(q.out.gain,vol,.03);to(q.out.gain,0,.5,t+.5);q.nap=setTimeout(()=>{q.comp.disconnect();q.live=false},6000);
+  to(q.vb.gain,.36*(1-snag*.45),.18);q.vowel.forEach(([f,a,b])=>to(f.frequency,a+(b-a)*x,.12));to(q.gt.gain,.02+snag*.34,snag>.3?.05:.3);to(q.gl.frequency,1500+x*2400,.08);to(q.sing.gain,.5*(1-snag*.5),.08);
+  const n=Math.max(0,Math.min(11,Math.round((1-y)*11)));if(t-q.last<(n===q.n?.29:.15))return;q.last=t;q.n=n;q.voices[3].forEach(o=>to(o.frequency,q.root*2**((scale[n%5]+12*(n/5|0))/12),.055));
+  if(++q.k%9===0){q.ch=(q.ch+1)%4;CH[q.ch].forEach((s,i)=>q.voices[i].forEach(o=>to(o.frequency,q.root*2**(s/12),.05+i*.03)));q.strings.forEach(([o,s])=>to(o.frequency,q.root/2*2**((s+CH[q.ch][0])/12),.03))}}catch{}},
+ hush(){if(choir){const g=choir.out.gain,t=au.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(0,t,.12)}}};
 // the record's groove: slow and deep. long bass notes that slide into place, a soft pad, a far-off guitar. four bars, then around again.
 // bass notes are [step, pitch, length, weight, slide]; there are 16 steps in a bar
 const line=[[0,36,7,1,-2],[8.2,43,1.4,.5],[10,46,3.4,.8,-1],[14.2,48,1.6,.55],[16,41,8,1,-2],[26,48,1.5,.55],[28,51,3.4,.75,-1],[32,32,7,1,-1],[40.2,39,1.3,.5],[42,43,4,.8,-2],[47,41,1,.5],[48,43,6,1,-2],[56,38,1.4,.55],[58,41,2.2,.7],[61,35,2.6,.75,1]],
@@ -149,7 +156,7 @@ return {
  // her voice is the top row. every row below repeats it a beat later
  const mx=m.px/k,my=m.py/k,ax=430+150*Math.sin((t-8)*.42),ay=88+26*Math.sin((t-8)*.9),e=m.near;S.x??=ax;S.y??=ay;S.h??=[];S.snag??=0;
  S.x+=(e*mx+(1-e)*ax-S.x)*.17;S.y+=(e*my+(1-e)*ay-S.y)*.17;const v=m.on&&S.lx!=null?Math.hypot(mx-S.lx,my-S.ly):0;S.lx=m.on?mx:null;S.ly=my;S.snag=Math.max(S.snag*.94,Math.min(1,Math.max(0,v-16)/50));if(!small&&v>1.2)synth.play(Math.max(0,Math.min(1,mx/840)),Math.max(0,Math.min(1,my/630)),S.snag);
- if(small&&near('kelela')&&t>(S.nt??0)){S.nt=t+.36;synth.play(.45+.4*Math.sin(t*.8),.52+.36*Math.sin(t*1.9)*Math.cos(t*.6),0,.14)}
+ if(small&&near('kelela')&&t>(S.nt??0)){S.nt=t+.36;synth.play(.45+.4*Math.sin(t*.8),.52+.36*Math.sin(t*1.9)*Math.cos(t*.6),0,.24)}
  S.h.unshift([S.x,S.y,t,S.snag]);const step=small?2:4;S.h.length=Math.min(S.h.length,step*n+1);
  const C=['#fff0d2','#ffc2dc','#f794c8','#dd90f0','#b792f6','#929af8','#79b6f4','#74d6e8','#8be6c6'];g.lineCap='round';
  for(let i=n-1;i>=0;i--){const h=S.h[Math.min(i*step,S.h.length-1)],q=i/n,cx=h[0]+q*105,wd=112+q*150,base=top+i*gap,A=(h[1]-270)*(1-q*.72),tick=Math.floor(t*14);

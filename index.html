@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Anjola Fajemisin</title>
 <meta name="description" content="Anjola Fajemisin studies computer science at Columbia and builds products, including Shtick, Reddo and Sylo.">
+<link rel="icon" id="fav" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffc93c' d='M1 0h14v1h1v14h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%2323104a' d='M5 2h6v1h1v10h-1v1H5v-1H4V3h1z'/%3E%3Cpath fill='%23fff' d='M6 8h4v4H6z'/%3E%3Cpath fill='%23ffc93c' d='M7 4h2v2H7z'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -125,7 +127,7 @@ for(const a of document.querySelectorAll('a')){const s=a.querySelectorAll('[data
 const clock=z=>new Intl.DateTimeFormat('en-US',{timeZone:'America/'+z,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZoneName:'short'}),ny=clock('New_York'),la=clock('Los_Angeles');
 const tick=()=>{const d=new Date();$('ny').textContent=ny.format(d).toLowerCase();$('la').textContent=la.format(d).toLowerCase()};tick();setInterval(tick,1000);
 const root=document.documentElement,dark=()=>getComputedStyle(root).colorScheme==='dark'||getComputedStyle(root).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;
-const label=()=>{$('key').setAttribute('aria-checked',!dark())};
+const lit=$('fav').href,unlit="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%2323104a' d='M1 0h14v1h1v14h-1v1H1v-1H0V1h1z'/%3E%3Cpath fill='%23fff' d='M5 2h6v1h1v10h-1v1H5v-1H4V3h1z'/%3E%3Cpath fill='%2323104a' d='M6 4h4v4H6z'/%3E%3Cpath fill='%23f7629f' d='M7 10h2v2H7z'/%3E%3C/svg%3E",label=()=>{const d=dark();$('key').setAttribute('aria-checked',!d);$('fav').href=d?unlit:lit};
 try{const s=localStorage.getItem('lights');if(s)root.style.colorScheme=s}catch{}
 const flip=()=>{const s=dark()?'light':'dark';root.style.colorScheme=s;try{localStorage.setItem('lights',s)}catch{}label()};
 $('key').onclick=flip;label();new MutationObserver(label).observe(root,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',label);
