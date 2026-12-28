@@ -1,0 +1,124 @@
+#tab-corner{margin-inline:calc(50% - 50vw)}
+#den{font:16.5px/1.4 Departure,ui-monospace,monospace;letter-spacing:0}
+#den .top-line,#den #say{width:min(100%,760px);margin:auto;padding:0 22px 16px}
+#den .top-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px}
+#den p{margin:0}#den #say{padding:16px 22px 0;color:var(--dim)}
+#den #card h2{border:0;padding:0;margin:14px 0 2px;font:400 24px/1.25 Departure,ui-monospace,monospace}
+@keyframes rm-spin{to{transform:rotate(1turn)}}
+@keyframes rm-hue{to{filter:hue-rotate(150deg)}}
+@keyframes rm-draw{from{stroke-dashoffset:1}}
+@keyframes rm-ping{0%{transform:scale(.7);opacity:1}80%,to{transform:scale(2.100);opacity:0}}
+@keyframes rm-up{from{transform:translateY(24px) scale(.94);opacity:0}}
+#tab-corner{
+
+
+
+.room{overflow-x:auto}svg{display:block;width:100%;min-width:860px;height:auto}
+.hot{cursor:pointer;outline:none}.hot:focus-visible{outline:3px solid #ff5a47}
+#say{padding:16px clamp(18px,3vw,40px) 40px;min-height:4em}
+.spin{animation:rm-spin 2.600s linear infinite paused}.playing .spin{animation-play-state:running}
+.arm{transform-origin:738px 470px;transform:rotate(18deg);transition:transform .7s}.playing .arm{transform:none}
+.cur{transition:transform .9s cubic-bezier(.4,0,.2,1)}.shut .l{transform:scaleX(2.150)}.shut .r{transform:scaleX(2.150)}.l{transform-origin:78px 0}.r{transform-origin:352px 0}
+.sun{transition:transform 1.200s}.night .sun{transform:translateY(190px)}.moon{opacity:0;transition:opacity 1s .4s}.night .moon{opacity:1}
+.sky{transition:fill 1s}.night .sky{fill:#141f52}
+.dark{fill:#1b0b45;opacity:0;mix-blend-mode:multiply;transition:opacity .7s;pointer-events:none}.night .dark{opacity:.86}
+.wash{opacity:0;transition:opacity 1.600s .3s;pointer-events:none;mix-blend-mode:screen}.night .wash{opacity:1}
+.panel{transition:opacity 1s}.lit{opacity:.18;transition:opacity 1.200s}.night .lit{opacity:1}
+.night :is(.wash,.lit){animation:rm-hue 18s ease-in-out infinite alternate}
+.drift{transition:transform 1.600s ease-in-out}.pond:hover .drift{transform:translate(10px,-4px)}
+.bit{transition:opacity .2s}.tiles:hover .bit:nth-child(3n){opacity:.25}
+.leaf{transform-origin:276px 520px;transition:transform .6s}.book:hover .leaf{transform:scaleX(-1)}
+.rain{pointer-events:none;opacity:0;transition:opacity .5s}.cd:hover~.rain,.cdg:hover .rain{opacity:.75}
+.doodle{stroke-dasharray:1}.nara:hover .doodle{animation:rm-draw 1.600s}
+
+.how{margin-top:6px}.stage{position:relative;min-width:860px}
+.hot:not(#rock):not(#sundays):not(#turrell){transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.hot:not(#rock):not(#sundays):not(#turrell):is(:hover,:focus-visible){transform:translateY(-7px)}
+.mark{pointer-events:none;transition:opacity .3s}.mark .ring{animation:rm-ping 1.800s steps(6) infinite;animation-delay:var(--d);transform-box:fill-box;transform-origin:center}
+
+.mark.got{opacity:0}
+#tip{position:absolute;pointer-events:none;background:#23104a;color:#fff;padding:7px 11px 8px;white-space:nowrap;opacity:0;translate:var(--tx,0) var(--ty,-100%);transition:opacity .15s;z-index:9}
+.night #tip{background:#fff;color:#23104a}#tip.up{opacity:1}#tip b{display:block;font-weight:400}#tip span{font-size:14px;opacity:.8}
+#card{border:3px solid #23104a;background:#fff;color:#23104a;padding:16px 16px 18px;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
+#card::backdrop{background:#170a35b3}.night #card{background:#23104a;color:#f3edff;border-color:#f3edff}
+#card[open]{animation:rm-up .28s cubic-bezier(.3,1.5,.5,1)}
+#shot{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;background:#e7eefb;color:#5a4a78;border:2px dashed #8d7bb0;padding:20px}
+.night #shot{background:#32195f;color:#c9b8ec}#shot.real{border:0;padding:0;background:none}#shot img{width:100%;height:100%;object-fit:cover;display:block}
+#card h2{font:400 24px/1.25 Departure,monospace;margin:14px 0 2px}#card .t{color:#6b5d86}.night #card .t{color:#b7a6dc}#why{margin-top:10px}#why:empty{display:none}
+#card div.go{display:flex;justify-content:space-between;margin-top:14px}#card button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:.3em;cursor:pointer}#card button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#shot.paper{background:#fdfbf4;color:#23104a;border:0;outline:1px solid #ddd5ea;place-items:center start;text-align:left;padding:28px;font-size:clamp(19px,5vw,24px);line-height:1.5}.night #shot.paper{background:#fdfbf4;color:#23104a}
+#shot iframe{width:100%;height:100%;border:0;display:block}
+#play{display:inline-flex;align-items:center;min-height:46px;margin-top:14px;padding:0 16px;background:#23104a;color:#fff;text-decoration:none}#play[hidden]{display:none}#play:hover{background:#4b2a8c}.night #play{background:#f3edff;color:#23104a}
+.see{transform-origin:539px 128px;transition:transform 2.500s ease-out}.pond:is(:hover,:focus-visible) .see{transform:scale(1.18)}
+#shot.player{aspect-ratio:auto;height:352px}
+#shot.label{white-space:pre-line;font-size:16.5px;line-height:1.55;place-items:end start}
+
+}
+@media(prefers-reduced-motion:reduce){#den *{animation:none!important;transition:none!important}}
+#den #card{width:min(580px,calc(100vw - 28px))}
+#den #shot.nod{border:0;padding:0;overflow:hidden;background:none}
+#den #shot canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#den #deck iframe{display:block;width:100%;height:152px;border:0;margin-top:14px}
+#den #why{font:14.5px/1.45 Inter,Arial,sans-serif;margin-top:10px}
+/* abstract room */
+#den .stage{isolation:isolate;overflow:hidden}
+#den .wall{position:absolute;inset:0;background:radial-gradient(circle at 18% 22%,#ffe9c9 0,#ffe9c900 42%),radial-gradient(circle at 78% 18%,#f9cfe0 0,#f9cfe000 46%),radial-gradient(circle at 52% 60%,#cfe8ff 0,#cfe8ff00 52%),#d9d3fb;background-size:130% 130%;animation:wander 26s ease-in-out infinite alternate}
+@keyframes wander{to{background-position:100% 80%,0 60%,80% 0,0 0}}
+#den .live{position:absolute;overflow:hidden;transition:scale .35s cubic-bezier(.3,1.5,.5,1)}#den .live.near{scale:1.05}
+#den .live canvas{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#den #roomart{position:relative}#den #topart{position:absolute;inset:0;pointer-events:none}#den #topart .hot{pointer-events:auto}
+#den .hot:is(#sade,#turrell,.tiles,.nara,.cdg):is(:hover,:focus-visible){transform:none}
+#den .dusk,#den .glow2{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s}
+#den .dusk{background:#1b0b45;mix-blend-mode:multiply}#den .glow2{mix-blend-mode:screen;background:radial-gradient(circle at 81% 22%,#ff7fa0f0 0,#d0489ab0 26%,#6a34c073 60%,#2a1a8033 100%)}
+#den.night .glow2{animation:rm-hue 18s ease-in-out infinite alternate}
+#den.night .dusk{opacity:.84}#den.night .glow2{opacity:1}
+#den.night .live[data-live="james turrell"]{z-index:3}
+#den .cur{transition:transform .8s cubic-bezier(.4,0,.2,1)}#den .l{transform-origin:80px 0}#den .r{transform-origin:352px 0}#den .shut .cur{transform:scaleX(3.300)}
+#den .arm{transform-origin:764px 340px;transform:rotate(-26deg)}#den .playing .arm{transform:none}
+/* labels: what you're looking at vs the real thing */
+#den #card .t{text-wrap:balance}#den .note{flex-basis:100%;color:var(--dim)}
+#den #cap{margin:8px 0 0;font:14.5px/1.45 Inter,Arial,sans-serif;color:#6b5d86}#den.night #cap{color:#b7a6dc}
+#den #card h2{margin-top:16px}#den #card .t{color:inherit}
+#den #card #swap{display:inline-flex;align-items:center;min-height:46px;margin-top:14px;padding:0 16px;background:#23104a;color:#fff;text-decoration:none}#den #card #swap[hidden]{display:none}#den #card #swap:hover{background:#4b2a8c}#den.night #card #swap{background:#f3edff;color:#23104a}
+#den .hot.pond:is(:hover,:focus-visible){transform:none}
+/* quiet room: pale furniture, and the art is the only color */
+#den .wall{animation:none;background:#f1ecfb}
+#den .mark{fill:#23104a}#den.night .mark{fill:#fff}
+#den .live{isolation:isolate}
+nav{position:relative}
+@keyframes psst{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
+/* the typewriter: her line on the page, letters on the keys */
+#den .typed text{font-family:Departure,ui-monospace,monospace;text-anchor:middle}
+#den .didion:is(:hover,:focus-visible){transform:none!important}
+/* a short line before the count */
+#den #count{color:var(--dim);display:flex;align-items:center;gap:10px}#den #count::before{content:"";width:30px;height:2px;background:currentColor;flex:none}
+/* frames and the pieces inside them stay together on hover */
+#den .hot:is(#sade,#turrell,.tiles,.nara,.cdg,.pond):is(:hover,:focus-visible){transform:none!important}
+#den .live:is([data-live="jack whitten"],[data-live="claude monet"],[data-live="the sundays"]).near{scale:1}
+/* with the lights off, some evening still comes in through the window */
+#den :is(.dusk,.glow2){-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='none'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0H1200V700H0z'/%3E%3Cpath fill='%23383838' d='M101.500 332.500V186a114.500 114.500 0 0 1 229 0v146.500z'/%3E%3Cpath fill='%23fff' d='M210.500 60h11v280h-11zM352 118Q276 210 352 352zM80 118Q156 210 80 352z'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0H1200V700H0z'/%3E%3C/svg%3E") 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='none'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0H1200V700H0z'/%3E%3Cpath fill='%23383838' d='M101.500 332.500V186a114.500 114.500 0 0 1 229 0v146.500z'/%3E%3Cpath fill='%23fff' d='M210.500 60h11v280h-11zM352 118Q276 210 352 352zM80 118Q156 210 80 352z'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0H1200V700H0z'/%3E%3C/svg%3E") 0 0/100% 100%}
+#den:has(#card[open]) .glow2{animation-play-state:paused!important}
+/* night layers cost nothing by day, and the glow drifts in tiny steps at night */
+#den :is(.dusk,.glow2){visibility:hidden;transition:opacity .9s,visibility 0s .9s}
+#den.night :is(.dusk,.glow2){visibility:visible;transition:opacity .9s}
+#den.night .glow2{animation:rm-hue 18s steps(60) infinite alternate}
+/* sound switch, next to the lights */
+#vol{margin-left:auto;width:40px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}#vol[hidden]{display:none}#vol:not([hidden])+#key{margin-left:0}
+#vol svg{display:block;width:28px;min-width:0;height:28px}#vol path{fill:currentColor}#vol[aria-checked=true] .no,#vol[aria-checked=false] .yes{display:none}#vol:hover{opacity:.7}#vol:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+@media(max-width:480px){#vol{width:32px}#vol svg{width:24px;height:24px}}
+#den #how{flex-basis:100%}#den #count{margin-top:12px}#how .finger{display:none}@media(hover:none){#how .finger{display:inline}#how .mouse{display:none}}#den #say{max-width:760px;text-wrap:balance}
+#den #say{padding:16px 22px 40px!important;min-height:0!important}
+#both{position:absolute;right:-8px;top:calc(100% - 4px);display:flex;align-items:flex-end;gap:8px;color:var(--ink);pointer-events:none;white-space:nowrap;line-height:20px}#both[hidden],#both br{display:none}
+#both svg{width:86px;min-width:0;height:60px;margin:0 0 -1px}#both path{stroke-dasharray:1;animation:psst .9s .5s ease-in-out backwards}#both .tip{animation:psst .3s 1.4s ease-out backwards}
+@media(max-width:480px){#both{right:-9px;gap:5px;text-align:right}#both br{display:inline}#both svg{width:72px;height:50px}}
+@media(prefers-reduced-motion:reduce){#both path{animation:none!important}}
+/* the wall pieces never catch the pointer: the shapes above them do, by day and by night */
+#den .stage .live{pointer-events:none}
+/* on a bigger screen the furniture is sized to the height of the window, and the wall, floor and night light still run edge to edge */
+@media(min-width:861px){
+#den .room{overflow:hidden;container-type:inline-size}
+#den .stage{--w:min(100cqw,clamp(760px,(100svh - 230px)*1.714,1200px));--side:calc((100cqw - var(--w))/2);width:var(--w);min-width:0;margin:auto;overflow:visible}
+#den .stage svg{min-width:0;overflow:visible}
+#den .wall{inset:0 calc(var(--side)*-1);background:linear-gradient(#f1ecfb 85.143%,#e3dbf6 0)}
+#den .stage :is(.dusk,.glow2){inset:0 calc(var(--side)*-1);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='none'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0H1200V700H0z'/%3E%3Cpath fill='%23383838' d='M101.500 332.500V186a114.500 114.500 0 0 1 229 0v146.500z'/%3E%3Cpath fill='%23fff' d='M210.500 60h11v280h-11zM352 118Q276 210 352 352zM80 118Q156 210 80 352z'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0H1200V700H0z'/%3E%3C/svg%3E") 50% 0/var(--w) 100% no-repeat,linear-gradient(#000 0 0) 0 0/calc(var(--side) + .5px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/calc(var(--side) + .5px) 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='none'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0H1200V700H0z'/%3E%3Cpath fill='%23383838' d='M101.500 332.500V186a114.500 114.500 0 0 1 229 0v146.500z'/%3E%3Cpath fill='%23fff' d='M210.500 60h11v280h-11zM352 118Q276 210 352 352zM80 118Q156 210 80 352z'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0H1200V700H0z'/%3E%3C/svg%3E") 50% 0/var(--w) 100% no-repeat,linear-gradient(#000 0 0) 0 0/calc(var(--side) + .5px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/calc(var(--side) + .5px) 100% no-repeat}
+#den .stage .glow2{background:radial-gradient(circle at calc(var(--side) + var(--w)*.81) 22%,#ff7fa0f0 0,#d0489ab0 26%,#6a34c073 60%,#2a1a8033 100%)}
+}

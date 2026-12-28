@@ -1,0 +1,12 @@
+#one .pic{height:clamp(220px,38vw,300px);margin-bottom:24px}
+#one .acts,#one .hop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+#one .acts a,#one .hop a{display:inline-flex;align-items:center;min-height:44px}
+#one .acts{margin-top:22px}
+#one .go{text-decoration:none;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:0 16px}
+#one .go:hover{background:var(--bg);color:var(--ink)}
+#one .acts a:not(.go):hover,#one .hop a:hover{background:var(--ink);color:var(--bg)}
+#one .hop{justify-content:space-between;border-top:1px solid var(--line);margin-top:34px;padding-top:12px}
+@media(min-width:620px){
+ #one .pic svg{width:240px}#one .re svg{width:206px;margin-top:48px}#one .rt svg{width:400px}
+ #one .tag{width:300px;font-size:19px;padding-bottom:18px}#one .tag b{font-size:42px;padding-top:18px}#one .tag i{height:116px;font-size:24px}
+}
