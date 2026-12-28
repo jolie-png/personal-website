@@ -116,7 +116,7 @@ return {
  S.f=S.f.filter(f=>(f.a-=t>f.t?.007:0)>0);for(const f of S.f)if(t>f.t){f.y+=.75;const X=f.x+Math.sin((t-f.t)*2.4+f.p)*22;g.save();g.translate(X,f.y);g.rotate(Math.cos((t-f.t)*2.4+f.p)*.7);g.scale(f.s,f.s);g.globalAlpha=Math.min(1,f.a*1.6);g.fillStyle=f.k?'#e8b3a2':'#9bb7d6';g.beginPath();g.moveTo(-9,0);g.quadraticCurveTo(0,-6,10,0);g.quadraticCurveTo(0,5,-9,0);g.fill();g.restore()}
  g.globalAlpha=1;g.setTransform(1,0,0,1,0,0)}},
 'kelela':{size:[840,420],stop(){synth.hush()},paint(g,W,H,t,m,S,small){
- const k=W/840,n=small?8:16,gap=small?39:19.5,top=small?262:268,len=small?36:19,hole=small?11:7,fat=small?13:6.6,rnd=(a,b)=>{const v=Math.sin(a*91.7+b*37.3)*43758.5;return v-Math.floor(v)};
+ const k=W/840,n=small?19:32,gap=small?20.5:11.6,top=small?205:215,len=small?20:14,hole=small?6.5:5,fat=small?7.2:4.3,rnd=(a,b)=>{const v=Math.sin(a*91.7+b*37.3)*43758.5;return v-Math.floor(v)};
  // dark cloth, woven once
  if(!S.cloth){const c=S.cloth=document.createElement('canvas'),q=c.getContext('2d');c.width=840;c.height=630;q.fillStyle='#1d1838';q.fillRect(0,0,840,630);const u=small?2.2:1;for(let y=0;y<630;y+=4*u)for(let x=(y/(4*u)%2)*3*u;x<840;x+=6*u){q.globalAlpha=.5+R()*.5;q.fillStyle=R()<.5?'#2f2858':'#262049';q.fillRect(x,y,4*u,2.6*u);q.fillStyle='#120e26';q.fillRect(x+4*u,y,1.4*u,3.4*u)}}
  g.setTransform(k,0,0,k,0,0);g.drawImage(S.cloth,0,0);
@@ -130,7 +130,7 @@ return {
   const f=x=>{const d=(x-cx)/wd,d2=(x-cx-215)/120;return base+A*Math.exp(-d*d)-A*.2*Math.exp(-d2*d2)+Math.sin(x/130+q*2.6+h[2]*.7)*13},runs=[];
   for(let x=-14+rnd(i,3)*12,j=0;x<856;j++){const s=(f(x+6)-f(x))/6,c=1/Math.sqrt(1+s*s),x2=x+len*(.86+rnd(i,j)*.28)*c,pull=h[3]*Math.exp(-(((x-h[0])/190)**2))*46,a=pull*(rnd(i+tick,j)-.5),b=pull*(rnd(i+tick,j+.5)-.5),r=(rnd(i,j+9)-.5)*2.2;runs.push([x,f(x)+r+a,x2,f(x2)+r+b]);x=x2+(hole+fat*.55)*c}
   const w=(i?fat:fat*1.28)*(1-q*.12),row=(dx,dy,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(const u of runs){g.moveTo(u[0]+dx,u[1]+dy);g.lineTo(u[2]+dx,u[3]+dy)}g.stroke()};
-  row(1.6,w*.55,'#0b0820b0',w);row(0,0,C[Math.min(8,Math.round(q*9))],w);row(0,-w*.22,'#ffffff80',w*.17);row(0,w*.04,'#ffffff30',w*.15);row(0,w*.28,'#2a104a48',w*.17)}
+  if(small)row(1.6,w*.55,'#0b0820b0',w);row(0,0,C[Math.min(8,Math.round(q*9))],w);g.lineCap='butt';row(0,-w*.2,'#ffffff70',w*.22);if(small)row(0,w*.28,'#2a104a48',w*.17);g.lineCap='round'}
  g.setTransform(1,0,0,1,0,0)}},
 'claude monet':{size:[840,360],paint(g,W,H,t,m,S,small){
  const hz=.46,sx=.36,sy=.27,u=W/840;
