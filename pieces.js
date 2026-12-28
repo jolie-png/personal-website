@@ -41,10 +41,39 @@ return ()=>made??=(()=>{const cloth=cvs(),X=patches(cloth.getContext('2d'));cons
 // paint(g,W,H,t,m,S,small): m = cursor (px,py in canvas pixels, on, down, e = recent movement), S = this piece's memory.
 window.pieces=(()=>{
 const R=Math.random,P=Math.PI,L=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),rgb=(c,a=1)=>`rgb(${c[0]|0} ${c[1]|0} ${c[2]|0}/${a})`;
-// a soft guitar pluck, made from noise (open strings of a plain D chord, not anyone's song)
-let au,notes=[];const pluck=(i,v)=>{try{au??=new AudioContext;au.resume();const f=[146.83,220,293.66,329.63,369.99,440][i],r=au.sampleRate;
- if(!notes[i]){const n=r*2.2|0,b=au.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c),p=Math.round(r/(f*(c?1.004:1))),k=new Float32Array(p).map(()=>R()*2-1);for(let j=0;j<p;j++)k[j]=(k[j]+k[(j+1)%p]+k[(j+2)%p])/3;for(let j=0;j<n;j++){const q=j%p;d[j]=k[q];k[q]=(k[q]+k[(q+1)%p])*.4982}for(let j=0;j<r*.3;j++)d[n-1-j]*=j/(r*.3)}notes[i]=b}
- const s=au.createBufferSource(),g=au.createGain();s.buffer=notes[i];g.gain.value=v;s.connect(g).connect(sound.out(au));s.start()}catch{}};
+// the instruments. everything is made here from plain waves and noise: no samples, and original parts, not anyone's songs
+const hz=m=>440*2**((m-69)/12);
+const noise=(c,s)=>{const b=c.createBuffer(1,c.sampleRate*s|0,c.sampleRate);b.getChannelData(0).forEach((_,i,a)=>a[i]=R()*2-1);return b};
+const room=(c,s,tone)=>{const n=c.sampleRate*s|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let l=0;for(let i=0;i<n;i++){l+=(R()*2-1-l)*tone;d[i]=l*(1-i/n)**2.6*Math.min(1,i/600)}}const v=c.createConvolver();v.buffer=b;return v};
+const band=c=>{
+ const nb=noise(c,.5),G=v=>{const g=c.createGain();g.gain.value=v;return g},F=(t,f,q=.7,g=0)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b};
+ const env=(t,v,a,len,to)=>{const e=c.createGain();e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+a);e.gain.exponentialRampToValueAtTime(.0006,t+Math.max(a+.03,len));e.connect(to);return e};
+ const osc=(ty,f,t,len,to,det=0)=>{const o=c.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);o.detune.value=det;o.connect(to);o.start(t);o.stop(t+len+.05);return o};
+ const hiss=(t,f,q,v,len,to,a=.003)=>{const s=c.createBufferSource(),b=F('bandpass',f,q);s.buffer=nb;s.connect(b).connect(env(t,v,a,len,to));s.start(t,R()*.1);s.stop(t+len+.05)};
+ const kitS=to=>{
+  const out=G(1),wet=G(.34),rv=room(c,2.1,.32),bus=F('peaking',260,.7,9),cut=F('lowshelf',95,.7,-8),sat=c.createWaveShaper(),k=new Float32Array(1024);for(let i=0;i<1024;i++)k[i]=Math.tanh((i/512-1)*1.7)/Math.tanh(1.7);sat.curve=k;bus.connect(cut).connect(sat).connect(out);wet.connect(rv).connect(out);out.connect(to);
+  return {
+   // round, fretless: slides up into the note, blooms, sings a little at the end
+   bass(m,t,len,v,slide=0){const e=env(t,v*.62,.028,len+.18,bus),lp=F('lowpass',300,1.6);lp.frequency.setValueAtTime(320,t);lp.frequency.linearRampToValueAtTime(1050,t+.09);lp.frequency.exponentialRampToValueAtTime(480,t+Math.max(.3,len*.8));lp.connect(e);const a=G(.8),b=G(.6),d=G(.3);[a,b,d].forEach(g=>g.connect(lp));const f=hz(m),v0=c.createOscillator(),vd=G(0);v0.frequency.value=5;v0.connect(vd);vd.gain.setValueAtTime(0,t);vd.gain.linearRampToValueAtTime(len>.7?f*.006:0,t+len*.8);v0.start(t);v0.stop(t+len+.3);
+    for(const [ty,r,g] of [['sine',1,a],['triangle',1,b],['sawtooth',1,d],['sine',2,d]]){const o=osc(ty,f*r,t,len+.2,g);vd.connect(o.frequency);if(slide){o.frequency.setValueAtTime(f*r*2**(slide/12),t);o.frequency.exponentialRampToValueAtTime(f*r,t+.13)}}},
+   kick(t,v=.5){const o=osc('sine',86,t,.3,env(t,v,.004,.28,out));o.frequency.exponentialRampToValueAtTime(43,t+.1)},
+   rim(t,v=.2){const e=env(t,v,.001,.06,out);e.connect(wet);osc('triangle',1720,t,.06,e);osc('sine',830,t,.06,e);hiss(t,2600,1.2,v*.5,.03,wet)},
+   shake(t,v=.02){hiss(t,7600,1.1,v,.06,out,.014)},
+   // a wide, breathing pad
+   pad(ms,t,len,v=.075){const lp=F('lowpass',520,.5);lp.frequency.setValueAtTime(380,t);lp.frequency.linearRampToValueAtTime(980,t+len*.55);lp.frequency.linearRampToValueAtTime(420,t+len);const e=c.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+len*.3);e.gain.setValueAtTime(v,t+len*.7);e.gain.linearRampToValueAtTime(0,t+len*1.12);lp.connect(e);e.connect(out);e.connect(wet);ms.forEach((m,i)=>{for(const d of [-9,8]){const p=c.createStereoPanner();p.pan.value=d/12;p.connect(lp);osc('sawtooth',hz(m),t,len*1.12,p,d+i)}})},
+   // clean guitar, two soft notes far back in the room
+   gtr(m,t,v=.13){const e=env(t,v,.004,1.1,wet);e.connect(out);const lp=F('lowpass',2100);lp.connect(e);osc('triangle',hz(m),t,1.1,lp);osc('sawtooth',hz(m),t,1.1,lp,5)}}};
+ // chiming electric guitar: a bright pick near the bridge, chorus, an echo and a hazy room
+ const kitG=to=>{
+  const dry=G(.8),inp=G(1),hp=F('highpass',150),tw=F('highshelf',2600,.7,2.5),body=F('peaking',380,.7,3),rv=room(c,3,.55),wet=G(.5),dl=c.createDelay(1),fb=G(.3),dg=G(.26),cache={};
+  inp.connect(hp).connect(body).connect(tw);tw.connect(dry).connect(to);[[-.8,.013,.55],[.8,.019,.43]].forEach(([p,d,r])=>{const l=c.createDelay(.1),o=c.createOscillator(),g=G(.0026),pn=c.createStereoPanner(),v=G(.6);l.delayTime.value=d;o.frequency.value=r;o.connect(g).connect(l.delayTime);o.start();pn.pan.value=p;tw.connect(l).connect(pn).connect(v);v.connect(to);v.connect(wet)});
+  dl.delayTime.value=.39;tw.connect(dl);dl.connect(fb).connect(dl);dl.connect(dg).connect(to);dg.connect(wet);tw.connect(wet);wet.connect(rv).connect(G(.5)).connect(to);
+  return {pluck(f,t,v){const r=c.sampleRate,key=f.toFixed(1);if(!cache[key]){const n=r*3|0,b=c.createBuffer(1,n,r),d=b.getChannelData(0),P=r/f,p=Math.floor(P),k=new Float32Array(p).map(()=>R()*2-1);for(let j=1;j<p;j++)k[j]=k[j]*.72+k[j-1]*.28;const h=p*.13|0,q=k.map((x,j)=>x-k[(j+p-h)%p]*.85);let y=0;for(let j=0;j<n;j++){const i=j%p,x=q[i];d[j]=x;q[i]=(q[i]*.56+q[(i+1)%p]*.44)*.9986}for(let j=0;j<r*.4;j++)d[n-1-j]*=j/(r*.4);let mx=0;for(const x of d)mx=Math.max(mx,Math.abs(x));for(let j=0;j<n;j++)d[j]/=mx;b.rate=f/(r/p);cache[key]=b}
+   const s=c.createBufferSource(),g=G(v);s.buffer=cache[key];s.playbackRate.value=cache[key].rate;s.connect(g).connect(inp);s.start(t)}}};
+ return {kitS,kitG}};
+// the window's guitar: open, ringing chords, one string per wire. each strum moves on to the next chord
+let au,git=null,chord=0;const chords=[[196,293.66,392,440,587.33,739.99],[164.81,246.94,369.99,440,587.33,659.25],[146.83,220,329.63,440,554.37,739.99],[196,293.66,369.99,493.88,587.33,880]],picks=[0,2,4,3,5,2,4,3];
+const pluck=(i,v,late=0)=>{try{au??=new AudioContext;au.resume();if(!git){const o=au.createGain();o.gain.value=.4;o.connect(sound.out(au));git=band(au).kitG(o)}git.pluck(chords[chord%4][i],au.currentTime+late,v*1.56)}catch{}};
 // hovering plays things softly. browsers keep a page silent until its first click, so check before making a sound
 const ready=()=>{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return false;au??=new AudioContext;if(au.state!=='running'){au.resume();return false}return true},near=n=>window.hovering===n&&sound.on&&ready();
 let clack=null;sound.key=()=>{try{if(!sound.on||!ready())return;const t=au.currentTime,e=au.createGain(),f=au.createBiquadFilter(),s=au.createBufferSource();if(!clack){clack=au.createBuffer(1,au.sampleRate*.05|0,au.sampleRate);clack.getChannelData(0).forEach((_,i,a)=>a[i]=(R()*2-1)*Math.exp(-i/au.sampleRate*150))}
@@ -65,32 +94,27 @@ let kit=null;const synth={
   e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.3,t+.012+(1-snag)*.03);e.gain.exponentialRampToValueAtTime(.001,t+len);e.connect(q.bus);
   for(const [k,d,ty,v] of [[1,-9,'sawtooth',.34],[1,8,'sawtooth',.34],[.5,0,'triangle',.7],[1.5,4,'sine',.22]]){const o=au.createOscillator(),g=au.createGain();o.type=ty;o.frequency.value=f*k;o.detune.value=d+(R()-.5)*snag*180;if(snag>.35)o.frequency.exponentialRampToValueAtTime(f*k*(R()<.5?.5:1.5),t+len*.6);g.gain.value=v;o.connect(g).connect(e);o.start(t);o.stop(t+len+.05)}}catch{}},
  hush(){if(kit)kit.out.gain.setTargetAtTime(0,au.currentTime,.12)}};
-// the record's groove: a slow, original soul bassline with soft keys, brushes and crackle. four bars, then around again.
-// each note is [step, pitch, length, weight]; there are 16 steps in a bar
-const line=[[0,33,5,1],[7,40,1.4,.5],[10,43,2,.8],[13,45,2.6,.75],[16,38,5,1],[22,45,1.4,.5],[26,43,1.6,.75],[30,41,1.8,.7],[32,29,6,1],[39,36,1.4,.5],[42,40,2,.8],[45,41,2.4,.7],[48,28,5,1],[54,35,1.4,.55],[56,38,2,.8],[60,32,1.6,.75],[62,35,1.7,.7]],
- keys=[[3,[57,60,64,67,71]],[19,[57,60,64,66]],[35,[57,60,64,67]],[51,[56,62,67]]],
- score=[...line.map(n=>[n[0],'b',n]),...keys.map(n=>[n[0],'k',n]),...[0,1,2,3].flatMap(b=>[[b*16,'t'],[b*16+10,'t'],[b*16+4,'s'],[b*16+12,'s'],...[0,2,4,6,8,10,12,14].map(h=>[b*16+h,'h'])])].sort((a,b)=>a[0]-b[0]);
+// the record's groove: slow and deep. long bass notes that slide into place, a soft pad, a far-off guitar. four bars, then around again.
+// bass notes are [step, pitch, length, weight, slide]; there are 16 steps in a bar
+const line=[[0,36,7,1,-2],[8.2,43,1.4,.5],[10,46,3.4,.8,-1],[14.2,48,1.6,.55],[16,41,8,1,-2],[26,48,1.5,.55],[28,51,3.4,.75,-1],[32,32,7,1,-1],[40.2,39,1.3,.5],[42,43,4,.8,-2],[47,41,1,.5],[48,43,6,1,-2],[56,38,1.4,.55],[58,41,2.2,.7],[61,35,2.6,.75,1]],
+ pads=[[0,[60,63,67,70,74]],[16,[56,60,63,67]],[32,[55,60,63,67,70]],[48,[53,57,60,65]]],far=[[6,79],[7.2,75],[38,74],[39.2,79]],
+ score=[...line.map(n=>[n[0],'b',n]),...pads.map(n=>[n[0],'p',n]),...far.map(n=>[n[0],'g',n]),...[0,10,16,26,32,42,48,58].map(x=>[x,'k']),...[0,1,2,3].flatMap(b=>[[b*16+4,'r'],[b*16+12,'r'],...Array.from({length:16},(_,h)=>[b*16+h,'s',h%4===2?.075:.034])])].sort((a,b)=>a[0]-b[0]);
 let deck=null;const groove={
- start(){au??=new AudioContext;au.resume();if(deck)return deck;const r=au.sampleRate,out=au.createGain(),comp=au.createDynamicsCompressor(),warm=au.createWaveShaper(),low=au.createBiquadFilter(),c=new Float32Array(1024),n=r*3|0,b=au.createBuffer(1,n,r),d=b.getChannelData(0),nb=au.createBuffer(1,r*.3|0,r);
-  for(let i=0;i<1024;i++)c[i]=Math.tanh((i/512-1)*3.4)/Math.tanh(3.4);warm.curve=c;low.type='lowpass';low.frequency.value=1150;for(let i=0;i<n;i++)d[i]=(R()*2-1)*.008;for(let p=0;p<44;p++){const at=R()*(n-80)|0,v=R()**3*.4+.03;for(let j=0;j<50;j++)d[at+j]+=(R()*2-1)*v*Math.exp(-j/8)}nb.getChannelData(0).forEach((_,i,a)=>a[i]=R()*2-1);
-  out.gain.value=0;const body=au.createBiquadFilter(),sub=au.createBiquadFilter();body.type='peaking';body.frequency.value=250;body.Q.value=.7;body.gain.value=10;sub.type='lowshelf';sub.frequency.value=85;sub.gain.value=-6;low.connect(warm).connect(body).connect(sub).connect(out);out.connect(comp).connect(sound.out(au));const cr=au.createBufferSource(),cg=au.createGain();cr.buffer=b;cr.loop=true;cg.gain.value=.3;cr.connect(cg).connect(out);cr.start();return deck={out,low,cr,nb}},
- env(t,v,a,len){const e=au.createGain();e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+a);e.gain.exponentialRampToValueAtTime(.0008,t+Math.max(a+.03,len));return e},
- tone(ty,f,t,len,to,det=0){const o=au.createOscillator();o.type=ty;o.frequency.value=f;o.detune.value=det;o.connect(to);o.start(t);o.stop(t+len+.05);return o},
- hiss(t,f,q,v,len){const s=au.createBufferSource(),b=au.createBiquadFilter(),e=this.env(t,v,.004,len);s.buffer=deck.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q;s.connect(b).connect(e).connect(deck.out);s.start(t);s.stop(t+len+.05)},
- play([,k,n],t,rate){const p=Math.max(.4,Math.min(2.2,Math.abs(rate))),hz=m=>440*2**((m-69)/12)*p;
-  if(k==='b'){const len=n[2]*.19/p,f=hz(n[1]),e=this.env(t,.62*n[3],.014,len+.12);e.connect(deck.low);const o=this.tone('triangle',f,t,len+.15,e);if(n[2]>4){o.frequency.setValueAtTime(f*.944,t);o.frequency.exponentialRampToValueAtTime(f,t+.07)}const h=au.createGain();h.gain.value=.55;h.connect(e);this.tone('triangle',f*2,t,len+.15,h);return n[3]}
-  if(k==='k')n[1].forEach((m,i)=>{const e=this.env(t+i*.018,.075,.012,2/p),pan=au.createStereoPanner();pan.pan.value=(i-2)*.2;e.connect(pan).connect(deck.out);this.tone('sine',hz(m),t+i*.018,2/p,e,i%2?4:-4);const h=this.env(t+i*.018,.012,.004,.35/p);h.connect(pan);this.tone('sine',hz(m)*4,t+i*.018,.4/p,h)});
-  else if(k==='t'){const e=this.env(t,.42,.004,.2/p);e.connect(deck.out);const o=this.tone('sine',92*p,t,.22/p,e);o.frequency.exponentialRampToValueAtTime(44*p,t+.12/p)}
-  else if(k==='s')this.hiss(t,1750*p,.8,.11,.17/p);else this.hiss(t,Math.min(9000,7200*p),1.4,.028,.05/p);return 0},
+ start(){au??=new AudioContext;au.resume();if(deck)return deck;const r=au.sampleRate,out=au.createGain(),comp=au.createDynamicsCompressor(),n=r*3|0,b=au.createBuffer(1,n,r),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(R()*2-1)*.008;for(let p=0;p<44;p++){const at=R()*(n-80)|0,v=R()**3*.4+.03;for(let j=0;j<50;j++)d[at+j]+=(R()*2-1)*v*Math.exp(-j/8)}
+  out.gain.value=0;out.connect(comp).connect(sound.out(au));const cr=au.createBufferSource(),cg=au.createGain();cr.buffer=b;cr.loop=true;cg.gain.value=.3;cr.connect(cg).connect(out);cr.start();const mix=au.createGain();mix.gain.value=1.28;mix.connect(out);return deck={out,cr,kit:band(au).kitS(mix)}},
+ play([,k,n],t,rate){const p=Math.max(.4,Math.min(2.2,Math.abs(rate))),up=12*Math.log2(p),u=1/5.4/p,K=deck.kit;
+  if(k==='b'){K.bass(n[1]+up,t,n[2]*u*1.05,n[3],n[4]||0);return n[3]}
+  if(k==='p')K.pad(n[1].map(m=>m+up),t,16*u);else if(k==='g')K.gtr(n[1]+up,t);else if(k==='k')K.kick(t,.42);else if(k==='r')K.rim(t,.24);else K.shake(t,n);return 0},
  stop(){if(deck)deck.out.gain.setTargetAtTime(0,au.currentTime,.09)}};
 return {
 'sade':{size:[720,300],stop(){groove.stop()},paint(g,W,H,t,m,S,small){
  S.a??=0;S.v??=.012;const cx=W/2,cy=H/2,ang=Math.atan2(m.py-cy,m.px-cx);
  if(m.down&&S.pa!=null){let d=ang-S.pa;d-=Math.round(d/(2*P))*2*P;S.v=S.v*.5+d*.5}S.pa=m.down?ang:null;if(!m.down)S.v+=(.012-S.v)*.04;S.a+=S.v;
  // the music sits on the record: turn it faster, slower or backwards and the bassline goes with you
- const wall=small&&near('sade');if(!small||wall){const dt=Math.min(.1,t-(S.lt??t));S.lt=t;S.t0??=small?t-1:t;S.r=(S.r??1)+(Math.max(-3,Math.min(3,S.v/.012))-(S.r??1))*.35;if(t-S.t0>.7)try{const q=groove.start(),bps=5.2*S.r,now=au.currentTime,on=!window.songOn&&au.state==='running'&&performance.now()>(window.needle??0);if(performance.now()<(window.needle??0)){S.pos=-.01;S.done=null}else S.pos=(S.pos??-.01)+bps*dt;q.out.gain.setTargetAtTime(on?(small?.032:.19)*Math.min(1,Math.abs(S.r)*1.6):0,now,.05);q.cr.playbackRate.value=Math.max(.05,Math.min(3,Math.abs(S.r)));
+ const wall=small&&near('sade');if(!small||wall){const dt=Math.min(.1,t-(S.lt??t));S.lt=t;S.t0??=small?t-1:t;S.r=(S.r??1)+(Math.max(-3,Math.min(3,S.v/.012))-(S.r??1))*.35;if(t-S.t0>.7)try{const q=groove.start(),bps=5.4*S.r,now=au.currentTime,on=!window.songOn&&au.state==='running'&&performance.now()>(window.needle??0);if(performance.now()<(window.needle??0)){S.pos=-.01;S.done=null}else S.pos=(S.pos??-.01)+bps*dt;q.out.gain.setTargetAtTime(on?(small?.032:.19)*Math.min(1,Math.abs(S.r)*1.6):0,now,.05);q.cr.playbackRate.value=Math.max(.05,Math.min(3,Math.abs(S.r)));
   const dir=Math.sign(S.r),aim=S.pos+bps*.09;if(dir!==S.dir||S.done==null){S.dir=dir;S.done=S.pos}
-  if(on&&Math.abs(S.r)>.12&&(aim-S.done)*dir>0){const lo=Math.min(S.done,aim),hi=Math.max(S.done,aim);for(let b=Math.floor(lo/64);b<=Math.floor(hi/64);b++)for(const n of score){const at=b*64+n[0]+(n[0]%2?.16:0);if(at>lo&&at<=hi){const w=Math.max(0,(at-S.pos)/bps),v=groove.play(n,now+w,S.r);if(v)S.hit=[t+w,v]}}S.done=aim}else if((aim-S.done)*dir>0)S.done=aim}catch{}}
+  if(on&&Math.abs(S.r)>.12&&(aim-S.done)*dir>0){const lo=Math.min(S.done,aim),hi=Math.max(S.done,aim);for(let b=Math.floor(lo/64);b<=Math.floor(hi/64);b++)for(const n of score){const at=b*64+n[0]+(n[0]%2===1?.14:0);if(at>lo&&at<=hi){const w=Math.max(0,(at-S.pos)/bps),v=groove.play(n,now+w,S.r);if(v)S.hit=[t+w,v]}}S.done=aim}else if((aim-S.done)*dir>0)S.done=aim}catch{}}
  g.fillStyle='#14070d';g.fillRect(0,0,W,H);
  const cg=g.createConicGradient(S.a*.6-.6,cx,cy),st=[[0,'#3b121d'],[.1,'#c4573a'],[.16,'#f2c274'],[.22,'#b0482f'],[.36,'#3b121d'],[.5,'#4a1722'],[.6,'#b04a33'],[.66,'#e9b063'],[.72,'#8c3429'],[.86,'#33101a'],[1,'#3b121d']];st.forEach(s=>cg.addColorStop(...s));
  g.strokeStyle=cg;const max=Math.hypot(W,H)/2,gap=small?9:13,r0=small?32:54,beat=S.hit?Math.max(0,t-S.hit[0])*1.5:(t*1.15)%2,bass=S.hit?Math.exp(-beat*2.2)*S.hit[1]*1.3:Math.exp(-beat*2.4)+.75*Math.exp(-Math.max(0,beat-.75)*3)*(beat>.75),N=small?54:96;
@@ -105,8 +129,10 @@ return {
  const off=(i,x)=>{const s=S.s[i],d=t-s.t,f=9+i*1.7;return Math.sin(x/840*Math.PI)*Math.sin(d*f*4)*s.a*10+Math.sin(x/840*Math.PI*3)*Math.sin(d*f*7)*s.a*2.5};
  // a plucked wire sends its birds up for a moment. they always come back to the same spot
  const fly=(o,late)=>{if(t-o.t>2.5){o.t=t+late;for(let j=0;j<2;j++)S.f.push({x:o.b[1]+(R()-.5)*20,y:Y(o.b[0],o.b[1])-24,p:R()*6,a:1,s:.7+R()*.5,k:o.b[3],t:t+late+.1})}};
- const hit=(i,v,loud)=>{const s=S.s[i];s.a=Math.min(1,.4+v);s.t=t;if(loud)pluck(i,.09+v*.11);else if(small&&near('the sundays'))pluck(i,.055);S.b.forEach((o,j)=>{if(o.b[0]===i&&(loud||small))fly(o,j*.09)})};
- if(m.on&&S.py!=null){const v=Math.min(.5,Math.abs(my-S.py)/630*3);let c=0;for(let i=0;i<6;i++)if((S.py-Y(i,S.px))*(my-Y(i,mx))<0){hit(i,v,!small);c++}if(c>2)S.b.forEach((o,j)=>fly(o,j*.12));S.next=t+4}S.py=m.on?my:null;S.px=mx;
+ const hit=(i,v,loud)=>{const s=S.s[i];s.a=Math.min(1,.4+v);s.t=t;if(loud)pluck(i,.09+v*.11);S.b.forEach((o,j)=>{if(o.b[0]===i&&(loud||small))fly(o,j*.09)})};
+ if(m.on&&S.py!=null){const v=Math.min(.5,Math.abs(my-S.py)/630*3);let c=0;for(let i=0;i<6;i++)if((S.py-Y(i,S.px))*(my-Y(i,mx))<0){hit(i,v,!small);c++}if(c>2){chord++;S.c=t}if(c>2)S.b.forEach((o,j)=>fly(o,j*.12));S.next=t+4}S.py=m.on?my:null;S.px=mx;
+
+ if(small&&near('the sundays')){if(!S.arp||t-S.arp>.6){S.arp=t;S.g=0}while(S.arp<t+.06){const i=picks[S.g%8];pluck(i,.05+(S.g%4===0?.02:0),Math.max(0,S.arp-t));S.s[i].a=Math.max(S.s[i].a,.3);S.s[i].t=t;if(++S.g%12===0)chord++;S.arp+=.26}}
  if(t>S.next){S.k=((S.k??-1)+1)%6;hit([1,3,4,2,5,0][S.k],.08);S.next=t+(small?.8:1.5)}
  g.setTransform(k,0,0,k,0,0);if(S.n<1)g.drawImage(V.day,0,0);if(S.n>.01){g.globalAlpha=S.n;g.drawImage(V.night,0,0);g.globalAlpha=1}
  g.lineCap=g.lineJoin='round';S.s.forEach((s,i)=>{s.a*=.978;for(const [d,a,w] of [[0,.82,(small?4.2:2.8)-i*.1],[1,.35,1.6]]){g.strokeStyle=S.n>.5?'#54486f':'#857a92';g.globalAlpha=a;g.lineWidth=w;g.beginPath();for(let x=-10;x<=850;x+=10)g.lineTo(x,Y(i,x)+off(i,x)+d+Math.sin(x*.05+i*2)*.5);g.stroke()}});g.globalAlpha=1;
