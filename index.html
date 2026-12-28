@@ -117,7 +117,7 @@ let hid=0;const head=async t=>{const el=$('type'),me=++hid;$('h').setAttribute('
  while(n.length<t.length){n=t.slice(0,n.length+1);el.textContent=n;await wait(55);if(me!==hid)return}};
 // english, then yoruba, back and forth for as long as someone is on hello
 const greet=async()=>{for(let i=0;;i^=1){const mine=hid+1;await head(i?yo:hi);if(calm||hid!==mine)return;await wait(3600);while(document.hidden)await wait(400);if(hid!==mine)return}};
-const tabs={hello:hi,projects:'some things i’ve made',cv:'Anjola Fajemisin',corner:'come on in'},seen=new Set();
+const tabs={hello:hi,projects:'some things i’ve made',cv:'Anjola Fajemisin',corner:'come on in!'},seen=new Set();
 const route=()=>{const h=location.hash.slice(1),w=work[h],t=w?'projects':tabs[h]?h:'hello';seen.add(t);
  for(const n in tabs)$('tab-'+n).hidden=!!w||n!==t;$('one').hidden=!w;if(w)openProject(h);
  for(const a of document.querySelectorAll('nav a')){const k=a.hash.slice(1);if(k===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
