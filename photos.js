@@ -4,7 +4,7 @@
 window.cards={
  'sade':{toy:'a little something inspired by her slow basslines. grab it and spin it.',fav:'my favorite album of hers is love deluxe.',song:'the album',spotify:'album/2PfGKHtqEX58bHtkQxJnWG',groove:true},
  'joan didion':{toy:'a quote of hers.',fav:'my favorite book of hers is the white album.',quote:'we tell ourselves stories in order to live.',link:['see the book','https://www.joandidion.org/joan-didion-books/the-white-album']},
- 'jack whitten':{toy:'a little something inspired by his tiles. move through them.',fav:'my favorite piece of his is apps for obama.',link:['see it on art21','https://art21.org/gallery/jack-whitten-artwork-survey-2010s/']},
+ 'jack whitten':{toy:'a little something inspired by his tiles. move across them to flip them over.',fav:'my favorite piece of his is apps for obama.',link:['see it on art21','https://art21.org/gallery/jack-whitten-artwork-survey-2010s/']},
  'claude monet':{toy:'a little something inspired by his brushstrokes. add some sunlight.',fav:'my favorite painting of his is impression, sunrise.',real:'sunrise.jpg',alt:'Impression, Sunrise by Claude Monet: small boats on a misty blue harbor under an orange sun'},
  'james turrell':{toy:'a little something inspired by his rooms full of light. move through it.',fav:'my favorite piece of his is aten reign.',link:['see photos of it','https://www.designboom.com/art/james-turrell-at-the-guggenheim-new-york/']},
  'yoshitomo nara':{toy:'a little something inspired by how he builds up layers of color. rub through them.',fav:'my favorite piece of his is peace of mind.',link:["see it on lacma's site",'https://www.lacma.org/art/exhibition/yoshitomo-nara']},
