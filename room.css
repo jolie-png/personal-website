@@ -129,3 +129,5 @@ nav{position:relative}
 /* narrow phones: the tabs shrink a little so the light switch stays on the same line */
 @media(max-width:367px){nav a{font-size:14px}}
 @media(max-width:349px){nav a{font-size:12.5px}nav a span{padding:1px 3px}}
+
+#shot{position:relative}#card #shot .pair{position:absolute;left:10px;bottom:10px;display:flex;z-index:2}#card #shot .pair button{border:0;margin:0;text-decoration:none;background:#23104a!important;color:#fff!important;font:inherit;font-size:15px;line-height:1;padding:11px 14px;min-height:38px;cursor:pointer}#card #shot .pair button[aria-pressed=true]{background:#fff!important;color:#23104a!important}#card #shot .pair button:focus-visible{outline:2px solid #fff;outline-offset:-5px}#card #shot .pair button[aria-pressed=true]:focus-visible{outline-color:#23104a}

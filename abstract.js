@@ -22,7 +22,32 @@ const tribute=(Q,box,small)=>{
  if(small)return still(box,calm,t=>one(t),()=>{if(Q.tool)S.i=0;S.calm=calm},t=>{Q.stop?.();if(Q.rest){Q.rest(S);one(t)}},()=>{S.calm=true;one(8)});
  if(calm)one(8);else id=requestAnimationFrame(loop);
  return()=>{cancelAnimationFrame(id);Q.stop?.()}};
-const make=(name,box,small)=>{
+// jack whitten has two: the tiles that flip, and paint you can pull. small buttons on the picture switch between them
+const pulled=box=>{
+ const L=looks['jack whitten'],pal=L.c.map(hex),hot=L.hot.map(hex),W=840,H=630,T=21,NX=40,NY=30,N=NX*NY,cv=document.createElement('canvas'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ cv.width=W;cv.height=H;cv.style.touchAction='none';cv.style.cursor='grab';box.append(cv);
+ const rnd=i=>{const s=Math.sin(i*127.1)*43758.5453;return s-Math.floor(s)},rgb=c=>`rgb(${c[0]|0} ${c[1]|0} ${c[2]|0})`,lerp=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+ const tone=v=>{v=Math.max(0,Math.min(.9999,v))*(pal.length-1);const i=v|0,k=v-i;return lerp(pal[i],pal[i+1],k*k*(3-2*k))};
+ const color=(k,t)=>{if(rnd(k+900)>.965)return hot[rnd(k+33)*hot.length|0];const x=(k%NX)/NX,y=(k/NX|0)/NY;return tone(.45+Math.sin(x*3+y*2.2+t*.3)*.25+Math.sin(y*6-x*2.5-t*.22)*.14+(rnd(k)-.5)*.42)};
+ const dry=new Float64Array(N),wet=document.createElement('canvas');wet.width=W;wet.height=H;const w=wet.getContext('2d');w.lineCap='round';let dir=null,side_=null,id=0,last=0,time=8,was=null,teeth=null;
+// drag: a wide tool with many teeth. each one carries the paint it last touched, and bright paint sticks
+ const pull=(x,y)=>{if(!was){was=[x,y];teeth=dir=side_=null;return}const dx=x-was[0],dy=y-was[1],len=Math.hypot(dx,dy);if(len<5)return;const M=30,gap=5,turn=dir?.3:1;dir=dir?[dir[0]+(dx/len-dir[0])*turn,dir[1]+(dy/len-dir[1])*turn]:[dx/len,dy/len];const dl=Math.hypot(...dir)||1,nx=-dir[1]/dl,ny=dir[0]/dl,px0=side_?side_[0]:nx,py0=side_?side_[1]:ny;const steps=Math.ceil(len/4);side_=[nx,ny];
+  teeth??=Array(M).fill(null);for(let q=0;q<steps;q++){const x0=was[0]+dx*q/steps,y0=was[1]+dy*q/steps,x1=was[0]+dx*(q+1)/steps,y1=was[1]+dy*(q+1)/steps;for(let i=0;i<M;i++){const o=(i-(M-1)/2)*gap,k0=q/steps,k1=(q+1)/steps,ax=px0+(nx-px0)*k0,ay=py0+(ny-py0)*k0,bx=px0+(nx-px0)*k1,by=py0+(ny-py0)*k1,px=x1+bx*o,py=y1+by*o;if(px<0||py<0||px>=W||py>=H)continue;const k=(py/T|0)*NX+(px/T|0),c=color(k,time);teeth[i]=teeth[i]?lerp(teeth[i],c,rnd(k+900)>.965?.2:.04):c;const s=(rnd(i*7+3)-.5)*26,b=teeth[i].map(v=>Math.max(0,Math.min(255,v+s)));
+    w.strokeStyle=rgb(b);w.lineWidth=gap+1.2;w.beginPath();w.moveTo(x0+ax*o,y0+ay*o);w.lineTo(px,py);w.stroke();dry[k]=time+1.5+rnd(k+41)*2.4}}was=[x,y]};
+ const crack=()=>{for(let k=0;k<N;k++)if(dry[k]&&time>dry[k]){dry[k]=0;w.clearRect(k%NX*T,(k/NX|0)*T,T,T)}};
+ const draw=()=>{g.fillStyle='#070c1c';g.fillRect(0,0,W,H);for(let k=0;k<N;k++){const i=k%NX,j=k/NX|0,o=rnd(k+7)*3;g.fillStyle=rgb(color(k,time));g.fillRect(i*T+1+o*.5,j*T+1+rnd(k+5)*2,T-3-o,T-3-rnd(k+11)*3)}g.drawImage(wet,0,0)};
+ const loop=n=>{id=requestAnimationFrame(loop);const dt=Math.min(.04,(n-(last||n))/1000);last=n;time+=dt;crack();draw()};
+ const at=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+ cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch{}if(calm){w.clearRect(0,0,W,H);draw()}was=null;pull(...at(e));cv.style.cursor='grabbing'};
+ cv.onpointermove=e=>{if(!e.buttons)return;pull(...at(e));if(calm)draw()};cv.onpointerup=cv.onpointercancel=()=>{was=null;cv.style.cursor='grab'};
+ draw();if(!calm)id=requestAnimationFrame(loop);return()=>cancelAnimationFrame(id)};
+const whitten=box=>{
+ const holder=document.createElement('div'),bar=document.createElement('div');holder.style.display='contents';bar.className='pair mono';box.append(holder,bar);let stop=null;
+ const caps=['a little something inspired by his tiles. move across them to flip them over.','a little something inspired by the way he pulled paint. drag across it.'];
+ const pick=n=>{stop?.();holder.replaceChildren();stop=n?pulled(holder):make('jack whitten',holder,false,true);document.getElementById('cap').textContent=caps[n];[...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))};
+ ['flip','pull'].forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>pick(i);bar.append(b)});pick(0);return()=>stop?.()};
+const make=(name,box,small,one)=>{
+ if(name==='jack whitten'&&!small&&!one)return whitten(box);
  const Q=pieces[name];if(Q)return tribute(Q,box,small);const L=looks[name];if(!L)return null;
  const pal=L.c.map(hex),cv=document.createElement('canvas'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const W=small?(L.tiles?525:L.steps?200:84):L.tiles?840:L.steps?420:160,H=small&&L.tiles?714:W*.75;cv.width=W;cv.height=H;box.append(cv);
