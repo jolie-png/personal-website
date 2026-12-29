@@ -16,7 +16,14 @@ addEventListener('blur',()=>setTimeout(()=>{if(!spot&&document.activeElement?.cl
 const key=$('key');
 // the nudge under the top switch: only in this room, and gone after the first click on either switch
 const vol=$('vol'),noise=()=>{vol.hidden=location.hash!=='#corner';vol.setAttribute('aria-checked',sound.on)};vol.onclick=()=>{sound.set(!sound.on);flipped=true;noise();psst()};addEventListener('hashchange',noise);noise();
-let flipped=false;const psst=()=>{$('both').hidden=flipped||location.hash!=='#corner'||!sound.on};
+let flipped=false;/* the arrows measure where the two icons are, so each tip sits right under the middle of its own */
+const aim=()=>{const box=$('both'),v=box.querySelector('svg'),p=v.querySelectorAll('path');if(box.hidden)return;box.style.visibility='';const r=v.getBoundingClientRect(),q=vol.firstElementChild.getBoundingClientRect(),k=key.firstElementChild.getBoundingClientRect(),w=r.width,h=r.height;if(!w)return;
+ if(Math.abs(q.top+q.height/2-k.top-k.height/2)>12){box.style.visibility='hidden';return}
+ const f=n=>+n.toFixed(1),a=f(q.left+q.width*.43-r.left),b=f(k.left+k.width/2-r.left),m=f((a+b)/2),y=f(h*.84),c=f(h*.56),t=4,e=f(w*.075);v.setAttribute('viewBox',`0 0 ${f(w)} ${f(h)}`);v.setAttribute('stroke-width',f(w*.028));
+ const stem=`M4 ${y}C${f(m*.6)} ${f(y+3)} ${m} ${f(y-3)} ${m} ${c}`,arm=x=>`C${m} ${f(h*.34)} ${x} ${f(h*.46)} ${x} ${t}`,tip=x=>`M${f(x-e)} ${f(t+e)}L${x} ${t}L${f(x+e)} ${f(t+e)}`;
+ [stem+arm(a),stem+arm(b),tip(a),tip(b)].forEach((d,n)=>p[n].setAttribute('d',d))};
+const psst=()=>{$('both').hidden=flipped||location.hash!=='#corner'||!sound.on;aim()};
+addEventListener('resize',aim);document.fonts?.ready.then(aim);
 key.addEventListener('click',()=>{if(!$('tab-corner').hidden){if(key.getAttribute('aria-checked')==='false')find($('turrell'))}psst()});
 const sync=()=>{const n=key.getAttribute('aria-checked')==='false';$('den').classList.toggle('night',n);$('roomart').style.setProperty('--p',n?1:0);$('say').textContent=n?'i’m always in awe of how james turrell is able to capture light and show it in its most diverse forms.':'';psst();$('den').querySelector('.live[data-live="the sundays"]').again?.()};
 new MutationObserver(sync).observe(key,{attributes:true,attributeFilter:['aria-checked']});sync();
