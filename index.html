@@ -64,7 +64,12 @@ h3{font-weight:600;font-size:18px}h4{font-weight:500;font-size:16.5px}:is(h3,h4)
 @media(max-width:480px){.slash{display:none}nav{gap:0 1px;margin-left:-4px}nav a{font-size:15px}nav a span{padding:1px 4px}#key{width:34px}.line{flex-direction:column;gap:0}.line time{order:-1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #clocks[hidden]{display:none}#clocks[hidden]+*{margin-top:0}#type{white-space:pre-wrap}[data-mail]{white-space:nowrap}body:not(.home) h1{margin-bottom:20px}.mono.reach{font-size:14.5px;color:var(--dim);margin-top:-8px}.reach p+p{display:flex;flex-wrap:wrap;gap:0 18px}.reach a{color:inherit;display:inline-flex;align-items:center;min-height:32px;white-space:pre}.reach a:is(:hover,:focus-visible){background:var(--ink);color:var(--bg)}@media(max-width:640px){.home h1{min-height:2.4em}}
-</style><link rel="stylesheet" href="projects.css?v=3c07fd6f"><link rel="stylesheet" href="room.css?v=5b3ec73b"></head><body><div class="wrap">
+</style><link rel="stylesheet" href="projects.css?v=3c07fd6f"><link rel="stylesheet" href="room.css?v=5b3ec73b"><script>/* the first thing you see: a dark page with only the switch. if the lights stay off, it never flips */
+window.dim=()=>{const r=document.documentElement;let s;try{s=localStorage.getItem('lights')}catch{}
+ const d=(s||r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';r.classList.add('hush');r.style.colorScheme=d?s||'':'dark';window.night=d;return s||''};
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&/^(#hello)?$/.test(location.hash)&&(()=>{try{if(localStorage.getItem('been'))return false;localStorage.setItem('been','1');return true}catch{return false}})()){dim();setTimeout(()=>{if(!window.lit){document.documentElement.classList.remove('hush');document.documentElement.style.colorScheme=''}},5000)}</script>
+<style>.hush :is(nav a,h1,#clocks,#tab-hello>*):not(.in){opacity:0}.hush .in{transition:opacity .45s}.hush #key svg{transition:scale .12s}.hush #key.press svg{scale:.84}</style>
+</head><body><div class="wrap">
 <nav aria-label="Pages"><a href="#hello" aria-label="hello"><span data-s>hello</span></a><a href="#projects" aria-label="projects"><span data-s>projects</span></a><a href="#cv" aria-label="cv"><span data-s>cv</span></a><a href="#corner" aria-label="my corner"><span data-s>my corner</span></a><button id="vol" type="button" role="switch" aria-checked="true" aria-label="sound" title="sound" hidden><svg viewBox="0 0 14 14" shape-rendering="crispEdges"><path d="M1 5h2V4h1V3h1V2h1v10H5v-1H4v-1H3V9H1z"/><path class="yes" d="M8 5h1v4H8zM10 3h1v8h-1z"/><path class="no" d="M8 5h1v1h1v1h1V6h1V5h1v1h-1v1h-1v1h1v1h1v1h-1V9h-1V8h-1v1H9v1H8V9h1V8h1V7H9V6H8z"/></svg></button><button id="key" type="button" role="switch" aria-checked="true" aria-label="lights" title="lights"><svg viewBox="0 0 11 14" shape-rendering="crispEdges" aria-hidden="true"><path class="a" d="M1 0h9v1h1v12h-1v1h-9v-1h-1v-12h1z"/><path class="b face" d="M1 1h9v12h-9z"/><g class="lit"><path class="a" d="M2 7h7v5h-7zM4 3h3v1h-3zM4 4h1v1h-1zM6 4h1v1h-1zM4 5h3v1h-3z"/><path class="b" d="M5 8h1v3h-1z"/></g><g class="off"><path class="a" d="M2 2h7v5h-7zM5 8h1v3h-1z"/><path class="b" d="M4 3h3v1h-3zM4 4h1v1h-1zM6 4h1v1h-1zM4 5h3v1h-3z"/></g></svg></button><span id="both" aria-hidden="true" hidden><span>sound &amp; <br>lights</span><svg viewBox="0 0 86 60" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 51C22 54 36 48 41 33C38 20 28 16 15 9"/><path pathLength="1" d="M4 51C22 54 36 48 41 33C46 20 58 15 71 9"/><path class="tip" pathLength="1" d="M23 7L14 8.500L18 17"/><path class="tip" pathLength="1" d="M63 7L72 8.500L68 17"/></svg></span></nav>
 <main>
 <h1 id="h"><span aria-hidden="true"><span id="type">hi there, i’m anjola!</span><span id="caret"></span></span></h1>
@@ -135,10 +140,20 @@ const clock=z=>new Intl.DateTimeFormat('en-US',{timeZone:'America/'+z,hour:'2-di
 const tick=()=>{const d=new Date();$('ny').textContent=ny.format(d).toLowerCase();$('la').textContent=la.format(d).toLowerCase()};tick();setInterval(tick,1000);
 const root=document.documentElement,dark=()=>getComputedStyle(root).colorScheme==='dark'||getComputedStyle(root).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;
 const label=()=>{$('key').setAttribute('aria-checked',!dark())};
-try{const s=localStorage.getItem('lights');if(s)root.style.colorScheme=s}catch{}
+if(!root.classList.contains('hush')){try{const s=localStorage.getItem('lights');if(s)root.style.colorScheme=s}catch{}}
 const flip=()=>{const s=dark()?'light':'dark';root.style.colorScheme=s;try{localStorage.setItem('lights',s)}catch{}label()};
 $('key').onclick=flip;label();new MutationObserver(label).observe(root,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',label);
-if(!calm)$('type').textContent='';route();
+if(!calm)$('type').textContent='';
+let go=0;const enter=async()=>{window.lit=true;const me=++go,want=dim(),all=[...document.querySelectorAll('nav a,h1,#clocks,#tab-hello>*')],show=e=>e.classList.add('in');
+ hid++;$('type').textContent='';all.forEach(e=>e.classList.remove('in'));document.body.classList.add('home');$('clocks').hidden=false;label();$('key').classList.remove('press');
+ const done=()=>{if(me!==go)return;go++;removeEventListener('pointerdown',done,true);removeEventListener('keydown',done,true);removeEventListener('hashchange',done);root.style.colorScheme=want;root.classList.remove('hush');$('key').classList.remove('press');label();if(!started)route()};let started=false;
+ addEventListener('pointerdown',done,true);addEventListener('keydown',done,true);addEventListener('hashchange',done);
+ if(night)await wait(300);else{await wait(620);if(me!==go)return;$('key').classList.add('press');await wait(130)}if(me!==go)return;
+ $('key').classList.remove('press');root.style.colorScheme=want;label();if(!night)await wait(180);if(me!==go)return;
+ for(const e of all.filter(e=>e.matches('nav a'))){show(e);retype(e.querySelector('[data-s]'));await wait(80);if(me!==go)return}
+ started=true;route();for(const e of all.filter(e=>!e.matches('nav a'))){show(e);await wait(90);if(me!==go)return}
+ await wait(500);done()};
+root.classList.contains('hush')?enter():route();
 }</script>
 <script src="photos.js?v=fe728db5"></script>
 <script src="pieces.js?v=bfca33e6"></script>
