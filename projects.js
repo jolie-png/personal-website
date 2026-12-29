@@ -6,9 +6,14 @@ window.work={
  'safe-worlds':{n:'safe worlds',say:['A learning agent can be given a safety shield, which blocks its dangerous moves. The shield is only as good as the model of the world behind it.','I had LLMs write that model from a plain English description, built a shield from each one, and compared it, state by state, with the shield from the true model.'],meta:'neurosymbolic ai paper, columbia',code:'https://github.com/jolie-png/llm-world-models-shields'},
  'bloom-forecast':{n:'bloom forecast',say:['Early warnings for harmful algal blooms, made at Biointerphase as an AI Studio Fellow with Break Through Tech.','My team explored seven environmental datasets. Our final model warned of 6 of 8 new blooms, 1 to 14 days ahead.'],meta:'machine learning, team of five',code:'https://github.com/Break-Through-Tech/Biointerphase-1D-forecasting-harmful-algal-bloom-risk'}
 };
+// hover (or tab to) a poster and its picture plays once. the name tag tries on someone new, all real shticks
+const roles=['a Formula 1 superfan','a coffee snob','a dad at a barbecue','a lifelong Arsenal fan','a pirate'];let role=0,typing;
+document.querySelectorAll('.roll li').forEach((li,n)=>{const go=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;li.classList.remove('play');void li.offsetWidth;li.classList.add('play');if(n)return;
+ const el=document.getElementById('who'),w=roles[role=(role+1)%roles.length];let i=0;clearInterval(typing);typing=setInterval(()=>{el.textContent=w.slice(0,++i);if(i>=w.length)clearInterval(typing)},38)};
+ li.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&go());li.querySelector('a').addEventListener('focus',e=>e.target.matches(':focus-visible')&&go())});
 window.openProject=k=>{
  const keys=Object.keys(work),i=keys.indexOf(k),w=work[k],one=document.getElementById('one'),next=keys[(i+1)%keys.length];
- const pic=document.querySelectorAll('.roll .pic')[i].cloneNode(true);pic.querySelector('#who')?.removeAttribute('id');
+ const pic=document.querySelectorAll('.roll .pic')[i].cloneNode(true);const as=pic.querySelector('#who');if(as){as.textContent=roles[0];as.removeAttribute('id')}
  one.className='about';
  one.innerHTML=`<div class="stage"></div>${w.say.map(t=>`<p>${t}</p>`).join('')}<p class="mono dim">${w.meta}</p><div class="acts mono">${w.go?`<a class="go" href="${w.go[1]}">${w.go[0]}</a>`:''}${w.code?`<a href="${w.code}"><span data-s>code</span></a>`:''}</div><div class="hop mono"><a href="#projects"><span data-s>all projects</span></a><a href="#${next}">next: ${work[next].n}</a></div>`;
  one.firstChild.append(pic);
