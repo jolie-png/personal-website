@@ -16,8 +16,8 @@ addEventListener('blur',()=>setTimeout(()=>{if(!spot&&document.activeElement?.cl
 const key=$('key');
 // the nudge under the top switch: only in this room, and gone after the first click on either switch
 const vol=$('vol'),noise=()=>{vol.hidden=location.hash!=='#corner';vol.setAttribute('aria-checked',sound.on)};vol.onclick=()=>{sound.set(!sound.on);flipped=true;noise();psst()};addEventListener('hashchange',noise);noise();
-let flipped=false;const psst=()=>{$('both').hidden=flipped||location.hash!=='#corner'||!sound.on||key.getAttribute('aria-checked')==='false'};
-key.addEventListener('click',()=>{if(!$('tab-corner').hidden){flipped=true;if(key.getAttribute('aria-checked')==='false')find($('turrell'))}psst()});
+let flipped=false;const psst=()=>{$('both').hidden=flipped||location.hash!=='#corner'||!sound.on};
+key.addEventListener('click',()=>{if(!$('tab-corner').hidden){if(key.getAttribute('aria-checked')==='false')find($('turrell'))}psst()});
 const sync=()=>{const n=key.getAttribute('aria-checked')==='false';$('den').classList.toggle('night',n);$('roomart').style.setProperty('--p',n?1:0);$('say').textContent=n?'i’m always in awe of how james turrell is able to capture light and show it in its most diverse forms.':'';psst();$('den').querySelector('.live[data-live="the sundays"]').again?.()};
 new MutationObserver(sync).observe(key,{attributes:true,attributeFilter:['aria-checked']});sync();
 addEventListener('hashchange',()=>{if($('card').open)$('card').close();sync()});
