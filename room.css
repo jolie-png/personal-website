@@ -105,7 +105,10 @@ nav{position:relative}
 #vol{margin-left:auto;width:40px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}#vol[hidden]{display:none}#vol:not([hidden])+#key{margin-left:0}
 #vol svg{display:block;width:28px;min-width:0;height:28px}#vol path{fill:currentColor}#vol[aria-checked=true] .no,#vol[aria-checked=false] .yes{display:none}#vol:hover{opacity:.7}#vol:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 @media(max-width:480px){#vol{width:32px}#vol svg{width:24px;height:24px}}
-#den #how{flex-basis:100%}#den #count{margin-top:12px}#how .finger{display:none}@media(hover:none){#how .finger{display:inline}#how .mouse{display:none}}#den #say{max-width:760px;text-wrap:balance}
+#den #how{flex-basis:100%}#den #count{margin-top:12px}#how .finger{display:none}@media(hover:none){#how .finger{display:inline}#how .mouse{display:none}}#how .swipe{display:none}
+/* phones, where the room is wider than the screen */
+@media(hover:none) and (max-width:600px),(hover:none) and (max-width:860px) and (max-height:500px){#how .swipe{display:inline}#how .finger{display:none}}
+#den #say{max-width:760px;text-wrap:balance}
 #den #say{padding:16px 22px 40px!important;min-height:0!important}
 #both{position:absolute;right:-8px;top:calc(100% - 4px);display:flex;align-items:flex-end;gap:8px;color:var(--ink);pointer-events:none;white-space:nowrap;line-height:20px}#both[hidden],#both br{display:none}
 #both svg{width:86px;min-width:0;height:60px;margin:0 0 -1px}#both path{stroke-dasharray:1;animation:psst .9s .5s ease-in-out backwards}#both .tip{animation:psst .3s 1.4s ease-out backwards}
