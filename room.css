@@ -131,3 +131,13 @@ nav{position:relative}
 @media(max-width:349px){nav a{font-size:12.5px}nav a span{padding:1px 3px}}
 
 #shot{position:relative}#card #shot .pair{position:absolute;left:10px;bottom:10px;display:flex;z-index:2}#card #shot .pair button{border:0;margin:0;text-decoration:none;background:#23104a!important;color:#fff!important;font:inherit;font-size:15px;line-height:1;padding:11px 14px;min-height:38px;cursor:pointer}#card #shot .pair button[aria-pressed=true]{background:#fff!important;color:#23104a!important}#card #shot .pair button:focus-visible{outline:2px solid #fff;outline-offset:-5px}#card #shot .pair button[aria-pressed=true]:focus-visible{outline-color:#23104a}
+
+/* type her sentence: the page above, the keys below */
+#card #shot.paper{display:grid;grid-template-rows:1fr auto;place-items:stretch;position:relative;padding:0;overflow:hidden;font-size:clamp(20px,5.7vw,32px);line-height:1.42;outline:1px solid #ddd5ea;outline-offset:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#card #shot.paper p{margin:0;align-self:center;text-align:left;font:inherit;color:#23104a;padding:0 clamp(20px,7vw,46px)}
+#card #shot.paper>div{background:#23104a;padding:clamp(9px,2.6vw,16px) 8px clamp(10px,3vw,18px);display:grid;gap:clamp(4px,1.2vw,8px)}
+#card #shot.paper>div>div{display:flex;justify-content:center;gap:clamp(4px,1.3vw,9px)}
+#card #shot.paper b{width:clamp(20px,6.1vw,32px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#6b4fb0;color:#fff;font:400 clamp(11px,3.1vw,16px)/1 Departure,ui-monospace,monospace;box-shadow:0 3px 0 #120628}
+#card #shot.paper b.down{transform:translateY(3px);box-shadow:none;background:#ffd9c2;color:#23104a}
+#card #shot.paper u{text-decoration:none;white-space:nowrap}#card #shot.paper i{position:absolute;margin:.2em 0 0 1px;width:.45em;height:1em;background:#23104a;animation:didblink 1.1s steps(1) infinite}@keyframes didblink{50%{opacity:0}}@media(prefers-reduced-motion:reduce){#card #shot.paper i{animation:none}}
+@media(max-width:360px){#card #shot.paper{font-size:17px;line-height:1.35}#card #shot.paper>div{padding:7px 6px 9px;gap:4px}#card #shot.paper b{width:18px;font-size:10px}#card #shot.paper>div>div{gap:4px}}
